@@ -3,37 +3,52 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>VoiceBook Reader — Многоголосая аудиочиталка</title>
+<title>VoiceBook Reader Pro — Многоголосая аудиочиталка</title>
 <style>
   :root {
-    --bg: #0f1219;
-    --surface: #181c26;
-    --surface-2: #222836;
-    --active: #273252;
-    --border: #2b3242;
+    --bg: #0e1117;
+    --surface: #171b24;
+    --surface-2: #212735;
+    --active: #27345a;
+    --border: #2c3446;
     --text: #eef1f7;
     --muted: #98a2b8;
     --accent: #6c8cff;
     --accent-hover: #839eff;
-    --narrator: #98a2b8;
+    --narrator: #9aa4b8;
     --speaker1: #5bd49c;
     --speaker2: #f4a261;
     --danger: #f07178;
-    --radius: 14px;
+    --font-size: 16px;
   }
 
   body.theme-warm {
     --bg: #f6f0e4;
     --surface: #fffaf0;
-    --surface-2: #eee5d3;
-    --active: #e2e8fa;
-    --border: #ddd2bc;
+    --surface-2: #ece3d0;
+    --active: #e0e8fc;
+    --border: #d9ceba;
     --text: #27221b;
     --muted: #6f6454;
     --accent: #4464d4;
     --accent-hover: #3652b8;
     --narrator: #6f6454;
-    --speaker1: #1f7d55;
+    --speaker1: #1d7a52;
+    --speaker2: #b85d1a;
+  }
+
+  body.theme-light {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #eaeef6;
+    --active: #dfe7fb;
+    --border: #d4dce9;
+    --text: #1b2230;
+    --muted: #5d687d;
+    --accent: #3b5bdb;
+    --accent-hover: #2f4dc0;
+    --narrator: #5d687d;
+    --speaker1: #19714d;
     --speaker2: #b85d1a;
   }
 
@@ -56,16 +71,15 @@
     flex-direction: column;
     height: 100vh;
     height: 100dvh;
-    max-width: 900px;
+    max-width: 960px;
     margin: 0 auto;
     background: var(--bg);
   }
 
-  /* Header */
   header {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -75,8 +89,7 @@
   .header-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .brand {
@@ -85,7 +98,7 @@
   }
 
   .book-title {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
@@ -93,7 +106,7 @@
   }
 
   .status-line {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
     margin-top: 2px;
     white-space: nowrap;
@@ -101,48 +114,57 @@
     text-overflow: ellipsis;
   }
 
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
   .btn {
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
     border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 7px 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: background 0.15s ease, transform 0.08s ease;
+    gap: 5px;
     white-space: nowrap;
+    transition: background 0.15s ease, transform 0.08s ease;
   }
 
   .btn:hover { background: var(--active); }
   .btn:active { transform: scale(0.97); }
-
-  .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #ffffff;
-  }
-
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn-primary:hover { background: var(--accent-hover); }
+  .btn-icon { padding: 7px 9px; font-size: 14px; }
+  .file-input { display: none; }
 
-  .btn-icon {
-    padding: 8px 10px;
-    font-size: 15px;
-  }
-
-  .file-input {
+  .search-bar {
     display: none;
+    gap: 6px;
+  }
+  .search-bar.open { display: flex; }
+  .search-bar input {
+    flex: 1;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
   }
 
-  /* Reader list */
   main {
     flex: 1;
     overflow-y: auto;
-    padding: 12px 14px 20px;
+    padding: 10px 12px 24px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -153,95 +175,70 @@
     border: 1px solid transparent;
     border-left: 3px solid var(--narrator);
     border-radius: 12px;
-    padding: 11px 14px;
+    padding: 10px 13px;
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
   }
 
   .segment[data-role="SPEAKER_1"] { border-left-color: var(--speaker1); }
   .segment[data-role="SPEAKER_2"] { border-left-color: var(--speaker2); }
-
-  .segment.active {
-    background: var(--active);
-    border-color: var(--accent);
-  }
+  .segment.chapter { background: var(--surface-2); border-left-color: var(--accent); }
+  .segment.active { background: var(--active); border-color: var(--accent); }
+  .segment.match-hidden { display: none; }
 
   .seg-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 4px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.05em;
+  }
+
+  .role-badge {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    cursor: pointer;
   }
 
   .role-NARRATOR { color: var(--narrator); }
   .role-SPEAKER_1 { color: var(--speaker1); }
   .role-SPEAKER_2 { color: var(--speaker2); }
-
-  .seg-idx {
-    color: var(--muted);
-    font-weight: 500;
-    letter-spacing: 0;
-  }
+  .seg-actions { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .bm-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 2px; }
+  .bm-btn.saved { color: #f6c453; }
 
   .seg-text {
-    font-size: 16px;
+    font-size: var(--font-size);
     line-height: 1.55;
     color: var(--text);
   }
+  .segment.chapter .seg-text { font-weight: 700; }
 
-  /* Player Footer */
   footer {
     background: var(--surface);
     border-top: 1px solid var(--border);
-    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 9px 12px calc(11px + env(safe-area-inset-bottom, 0px));
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
-  .progress-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .progress-row input[type="range"] {
-    flex: 1;
-    accent-color: var(--accent);
-    height: 6px;
-  }
-
-  .progress-label {
-    font-size: 12px;
-    color: var(--accent);
-    font-weight: 700;
-    min-width: 58px;
-    text-align: right;
-  }
+  .progress-row { display: flex; align-items: center; gap: 8px; }
+  .progress-row input[type="range"] { flex: 1; accent-color: var(--accent); height: 6px; }
+  .progress-label { font-size: 12px; color: var(--accent); font-weight: 700; min-width: 64px; text-align: right; }
 
   .controls-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
-
-  .transport {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .btn-play {
-    width: 60px;
-    height: 44px;
-    border-radius: 22px;
-    font-size: 18px;
-  }
+  .transport { display: flex; align-items: center; gap: 8px; }
+  .btn-play { width: 58px; height: 42px; border-radius: 21px; font-size: 17px; }
 
   /* Modals */
   .modal-backdrop {
@@ -253,81 +250,75 @@
     justify-content: center;
     z-index: 50;
   }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  @media (min-width: 640px) {
-    .modal-backdrop {
-      align-items: center;
-    }
-  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
 
   .modal {
     background: var(--surface);
     color: var(--text);
     width: 100%;
-    max-width: 520px;
-    max-height: 88vh;
+    max-width: 560px;
+    max-height: 90vh;
     overflow-y: auto;
     border-radius: 18px 18px 0 0;
     border: 1px solid var(--border);
-    padding: 18px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
-
-  @media (min-width: 640px) {
-    .modal {
-      border-radius: 18px;
-    }
-  }
+  @media (min-width: 640px) { .modal { border-radius: 18px; } }
 
   .modal-title {
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .field label {
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; overflow-x: auto; }
+  .tab {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
   }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab-pane { display: none; flex-direction: column; gap: 11px; }
+  .tab-pane.active { display: flex; }
 
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input[type="text"],
+  .field input[type="password"],
   .field select,
-  .field textarea,
-  .field input[type="range"] {
+  .field textarea {
     width: 100%;
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 9px 10px;
-    font-size: 14px;
+    padding: 8px 10px;
+    font-size: 13px;
     font-family: inherit;
   }
+  .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .field textarea { min-height: 76px; resize: vertical; }
 
-  .field input[type="range"] {
-    padding: 0;
-    border: none;
-    background: transparent;
-    accent-color: var(--accent);
-  }
-
-  .field textarea {
-    min-height: 80px;
-    resize: vertical;
+  .hint {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
   }
 
   .toggle-row {
@@ -337,67 +328,55 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 14px;
+    padding: 9px 11px;
+    font-size: 13px;
   }
+  .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
 
-  .toggle-row input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--accent);
-  }
-
-  .pitch-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .chip-row {
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .list-stack { display: flex; flex-direction: column; gap: 6px; max-height: 55vh; overflow-y: auto; }
+  .list-item {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
   }
+  .list-item:hover { background: var(--active); }
+  .list-item small { color: var(--muted); font-size: 11px; }
 
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
-  /* Toast */
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 96px;
-    transform: translateX(-50%) translateY(16px);
+    bottom: 92px;
+    transform: translateX(-50%) translateY(14px);
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--accent);
     padding: 8px 14px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12px;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 60;
+    max-width: 92vw;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .no-speech-banner {
-    display: none;
-    background: rgba(240, 113, 120, 0.14);
-    border: 1px solid var(--danger);
-    color: var(--text);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 13px;
-  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -406,20 +385,30 @@
     <div class="header-row">
       <div class="brand">
         <div class="book-title" id="bookTitle">Пример книги (диалог)</div>
-        <div class="status-line" id="statusLine">Многоголосие ВКЛ • 1.0x • Загрузите FB2/TXT или нажмите ▶</div>
+        <div class="status-line" id="statusLine">Системный TTS • Многоголосие ВКЛ • 1.0x</div>
       </div>
-      <label class="btn btn-primary" for="fileInput" title="Открыть FB2, FB2.ZIP или TXT">📂 Книга</label>
+      <label class="btn btn-primary" for="fileInput">📂 Книга</label>
       <input class="file-input" id="fileInput" type="file" accept=".fb2,.zip,.txt,.xml,application/zip,application/x-zip-compressed,text/plain" />
+      <button class="btn btn-icon" id="btnSearchToggle" type="button" title="Поиск по книге">🔎</button>
       <button class="btn btn-icon" id="btnPaste" type="button" title="Вставить текст">📝</button>
-      <button class="btn btn-icon" id="btnTheme" type="button" title="Сменить тему">🌓</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="btnChapters" type="button">📑 Главы</button>
+      <button class="btn" id="btnBookmarks" type="button">🔖 Закладки</button>
+      <button class="btn" id="btnFontMinus" type="button">A−</button>
+      <button class="btn" id="btnFontPlus" type="button">A+</button>
+      <button class="btn" id="btnTheme" type="button">🌓 Тема</button>
+      <button class="btn" id="btnVoiceQuick" type="button">🎙 Провайдер</button>
+    </div>
+
+    <div class="search-bar" id="searchBar">
+      <input id="searchInput" type="text" placeholder="Поиск по тексту книги..." />
+      <button class="btn" id="btnSearchClear" type="button">Сброс</button>
     </div>
   </header>
 
-  <main id="segmentsContainer">
-    <div class="no-speech-banner" id="noSpeechBanner">
-      В этом браузере озвучка через speechSynthesis недоступна. Откройте файл в Chrome или Safari на телефоне.
-    </div>
-  </main>
+  <main id="segmentsContainer"></main>
 
   <footer>
     <div class="progress-row">
@@ -427,7 +416,7 @@
       <div class="progress-label" id="progressLabel">0 / 0</div>
     </div>
     <div class="controls-row">
-      <button class="btn" id="btnVoices" type="button">🎙 Голоса</button>
+      <button class="btn" id="btnVoices" type="button">⚙ Настройки</button>
       <div class="transport">
         <button class="btn" id="btnPrev" type="button" aria-label="Предыдущая реплика">⏮</button>
         <button class="btn btn-primary btn-play" id="btnPlayPause" type="button" aria-label="Воспроизвести или пауза">▶</button>
@@ -438,63 +427,219 @@
   </footer>
 </div>
 
-<!-- Voice Settings Modal -->
+<!-- Settings / Voices / API Modal -->
 <div class="modal-backdrop" id="voiceModal">
   <div class="modal">
     <div class="modal-title">
-      <span>Настройки голосов и многоголосия</span>
+      <span>Настройки озвучки и API</span>
       <button class="btn btn-icon" id="closeVoiceModal" type="button">✕</button>
     </div>
 
-    <div class="toggle-row">
-      <span>Режим многоголосия (диалоги)</span>
-      <input type="checkbox" id="chkMultiVoice" checked />
+    <div class="tabs" id="settingsTabs">
+      <button class="tab active" data-tab="provider" type="button">Провайдер и API</button>
+      <button class="tab" data-tab="roles" type="button">Роли и голоса</button>
+      <button class="tab" data-tab="reading" type="button">Чтение и паузы</button>
+      <button class="tab" data-tab="dict" type="button">Словарь</button>
     </div>
 
-    <div class="field">
-      <label for="rngSpeed">Скорость речи: <strong id="lblSpeed">1.00x</strong></label>
-      <input id="rngSpeed" type="range" min="0.6" max="2.0" step="0.05" value="1.0" />
-    </div>
-
-    <div class="field">
-      <label for="selNarrator" style="color: var(--narrator);">АВТОР — голос</label>
-      <select id="selNarrator"></select>
-    </div>
-
-    <div class="field">
-      <label for="selSpeaker1" style="color: var(--speaker1);">ПЕРСОНАЖ 1 — голос</label>
-      <select id="selSpeaker1"></select>
-    </div>
-
-    <div class="field">
-      <label for="selSpeaker2" style="color: var(--speaker2);">ПЕРСОНАЖ 2 — голос</label>
-      <select id="selSpeaker2"></select>
-    </div>
-
-    <div class="pitch-grid">
+    <!-- Tab 1: Provider & API -->
+    <div class="tab-pane active" data-pane="provider">
       <div class="field">
-        <label for="rngPitchN">Тон автора: <span id="lblPitchN">1.0</span></label>
-        <input id="rngPitchN" type="range" min="0.6" max="1.5" step="0.05" value="1.0" />
+        <label for="selProvider">Движок синтеза речи</label>
+        <select id="selProvider">
+          <option value="gemini">Google Gemini TTS (по API-ключу, очень живые голоса)</option>
+          <option value="openai">OpenAI TTS (gpt-4o-mini-tts / tts-1, по API-ключу)</option>
+          <option value="elevenlabs">ElevenLabs (ультра-реалистичное многоголосие)</option>
+          <option value="yandex">Yandex SpeechKit (голоса Алисы, alena/filipp/marina...)</option>
+          <option value="custom">Свой сервер (OpenAI-совместимый: Piper / Kokoro / Edge proxy)</option>
+          <option value="system">Системный TTS браузера (офлайн, без ключа)</option>
+        </select>
+      </div>
+
+      <div id="apiFieldsGemini" class="field">
+        <label for="keyGemini">Gemini API Key (Google AI Studio)</label>
+        <input id="keyGemini" type="password" placeholder="AIza..." />
+        <label for="modelGemini" style="margin-top:6px;">Модель</label>
+        <input id="modelGemini" type="text" value="gemini-2.5-flash-preview-tts" />
+        <div class="hint">Голоса работают прямо из браузера по ключу. Многоголосие: Kore, Puck, Charon, Fenrir, Aoede, Leda, Orus, Zephyr.</div>
+      </div>
+
+      <div id="apiFieldsOpenai" class="field" style="display:none;">
+        <label for="keyOpenai">OpenAI API Key</label>
+        <input id="keyOpenai" type="password" placeholder="sk-..." />
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label for="modelOpenai">Модель</label>
+            <select id="modelOpenai">
+              <option value="gpt-4o-mini-tts">gpt-4o-mini-tts</option>
+              <option value="tts-1">tts-1 (быстрее)</option>
+              <option value="tts-1-hd">tts-1-hd</option>
+            </select>
+          </div>
+          <div>
+            <label for="openaiInstructions">Стиль озвучки</label>
+            <input id="openaiInstructions" type="text" value="Читай как выразительную аудиокнигу на русском" />
+          </div>
+        </div>
+      </div>
+
+      <div id="apiFieldsEleven" class="field" style="display:none;">
+        <label for="keyEleven">ElevenLabs API Key</label>
+        <input id="keyEleven" type="password" placeholder="sk_..." />
+        <label for="modelEleven" style="margin-top:6px;">Модель</label>
+        <input id="modelEleven" type="text" value="eleven_multilingual_v2" />
+        <div class="hint">Вставьте нужные <strong>Voice ID</strong> во вкладке «Роли и голоса» — можно задать уникальный голос для каждого персонажа.</div>
+      </div>
+
+      <div id="apiFieldsYandex" class="field" style="display:none;">
+        <label for="keyYandex">Yandex API Key или IAM-токен</label>
+        <input id="keyYandex" type="password" placeholder="AQVN..." />
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label for="folderYandex">Folder ID (каталог)</label>
+            <input id="folderYandex" type="text" placeholder="b1g..." />
+          </div>
+          <div>
+            <label for="proxyYandex">Прокси URL (если CORS блокирует)</label>
+            <input id="proxyYandex" type="text" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="hint">Доступны голоса: <strong>marina, alena (Алиса), filipp, ermil, jane, omazh, zahar, dasha, julia, lera, masha, madirus</strong>. Если браузер блокирует прямой запрос из-за CORS, укажите свой HTTPS-прокси или Cloudflare Worker.</div>
+      </div>
+
+      <div id="apiFieldsCustom" class="field" style="display:none;">
+        <label for="urlCustom">Endpoint URL (OpenAI /v1/audio/speech)</label>
+        <input id="urlCustom" type="text" placeholder="https://your-server.example/v1/audio/speech" />
+        <label for="keyCustom" style="margin-top:6px;">Bearer ключ (необязательно)</label>
+        <input id="keyCustom" type="password" placeholder="optional" />
+        <label for="modelCustom" style="margin-top:6px;">Модель</label>
+        <input id="modelCustom" type="text" value="tts-1" />
+        <div class="hint">Подходит для своего сервера с <strong>Piper, Kokoro, Silero или Edge-TTS</strong>.</div>
+      </div>
+
+      <div class="toggle-row">
+        <span>Автооткат на системный TTS при ошибке API</span>
+        <input type="checkbox" id="chkFallback" checked />
+      </div>
+      <div class="toggle-row">
+        <span>Предзагрузка следующего абзаца (без пауз)</span>
+        <input type="checkbox" id="chkPrefetch" checked />
+      </div>
+      <div class="hint">Ключи сохраняются только локально в памяти вашего браузера и отправляются напрямую на выбранный вами TTS-сервис.</div>
+    </div>
+
+    <!-- Tab 2: Roles & Voices -->
+    <div class="tab-pane" data-pane="roles">
+      <div class="toggle-row">
+        <span>Режим многоголосия (разные голоса в диалогах)</span>
+        <input type="checkbox" id="chkMultiVoice" checked />
+      </div>
+
+      <div class="field">
+        <label for="selRoleNarrator" style="color: var(--narrator);">АВТОР (повествование)</label>
+        <select id="selRoleNarrator"></select>
+        <input id="inpRoleNarrator" type="text" placeholder="Или свой Voice ID / имя голоса" style="display:none;" />
       </div>
       <div class="field">
-        <label for="rngPitch1">Тон перс. 1: <span id="lblPitch1">1.15</span></label>
-        <input id="rngPitch1" type="range" min="0.6" max="1.5" step="0.05" value="1.15" />
+        <label for="selRoleSpeaker1" style="color: var(--speaker1);">ПЕРСОНАЖ 1 (прямая речь)</label>
+        <select id="selRoleSpeaker1"></select>
+        <input id="inpRoleSpeaker1" type="text" placeholder="Или свой Voice ID / имя голоса" style="display:none;" />
       </div>
       <div class="field">
-        <label for="rngPitch2">Тон перс. 2: <span id="lblPitch2">0.85</span></label>
-        <input id="rngPitch2" type="range" min="0.6" max="1.5" step="0.05" value="0.85" />
+        <label for="selRoleSpeaker2" style="color: var(--speaker2);">ПЕРСОНАЖ 2 (чередование в диалоге)</label>
+        <select id="selRoleSpeaker2"></select>
+        <input id="inpRoleSpeaker2" type="text" placeholder="Или свой Voice ID / имя голоса" style="display:none;" />
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="rngPitchN">Тон авт.: <span id="lblPitchN">1.0</span></label>
+          <input id="rngPitchN" type="range" min="0.6" max="1.5" step="0.05" value="1.0" />
+        </div>
+        <div class="field">
+          <label for="rngPitch1">Тон п.1: <span id="lblPitch1">1.15</span></label>
+          <input id="rngPitch1" type="range" min="0.6" max="1.5" step="0.05" value="1.15" />
+        </div>
+        <div class="field">
+          <label for="rngPitch2">Тон п.2: <span id="lblPitch2">0.85</span></label>
+          <input id="rngPitch2" type="range" min="0.6" max="1.5" step="0.05" value="0.85" />
+        </div>
+      </div>
+      <div class="hint">Совет: прямо в списке книги можно <strong>нажать на метку роли</strong> (АВТОР / ПЕРСОНАЖ 1 / ПЕРСОНАЖ 2), чтобы вручную сменить голос для конкретной реплики.</div>
+    </div>
+
+    <!-- Tab 3: Reading & Pauses -->
+    <div class="tab-pane" data-pane="reading">
+      <div class="field">
+        <label for="rngSpeed">Скорость речи: <strong id="lblSpeed">1.00x</strong></label>
+        <input id="rngSpeed" type="range" min="0.6" max="2.2" step="0.05" value="1.0" />
+      </div>
+      <div class="field">
+        <label for="rngPause">Пауза между абзацами: <strong id="lblPause">180 мс</strong></label>
+        <input id="rngPause" type="range" min="0" max="1500" step="20" value="180" />
+      </div>
+      <div class="field">
+        <label for="rngSpeakerPause">Доп. пауза при смене персонажа: <strong id="lblSpeakerPause">260 мс</strong></label>
+        <input id="rngSpeakerPause" type="range" min="0" max="1500" step="20" value="260" />
+      </div>
+      <div class="toggle-row">
+        <span>Автопрокрутка к текущей реплике</span>
+        <input type="checkbox" id="chkAutoScroll" checked />
+      </div>
+      <div class="toggle-row">
+        <span>Пропускать аннотацию и служебные блоки FB2</span>
+        <input type="checkbox" id="chkSkipMeta" checked />
+      </div>
+      <div class="field">
+        <label for="selTheme">Тема оформления</label>
+        <select id="selTheme">
+          <option value="dark">Тёмная</option>
+          <option value="warm">Тёплая (сепия)</option>
+          <option value="light">Светлая</option>
+        </select>
+      </div>
+      <div class="modal-actions" style="justify-content:flex-start;">
+        <button class="btn" id="btnExportCfg" type="button">⬇ Экспорт настроек</button>
+        <button class="btn" id="btnClearCache" type="button">🧹 Очистить аудио-кэш</button>
       </div>
     </div>
 
-    <div class="field">
-      <label for="txtReplacements">Словарь замен (формат: было=стало, по одной в строке)</label>
-      <textarea id="txtReplacements"></textarea>
+    <!-- Tab 4: Dictionary -->
+    <div class="tab-pane" data-pane="dict">
+      <div class="field">
+        <label for="txtReplacements">Словарь замен и ударений (формат: было=стало, по одной в строке)</label>
+        <textarea id="txtReplacements" style="min-height: 170px;"></textarea>
+      </div>
+      <div class="hint">Например: <code>док.=доктор</code>, <code>т.д.=так далее</code>, <code>замке=за́мке</code>. Применяется ко всем движкам перед озвучкой.</div>
     </div>
 
     <div class="modal-actions">
-      <button class="btn" id="btnTestVoice" type="button">🔊 Тест</button>
+      <button class="btn" id="btnTestVoice" type="button">🔊 Тест голоса</button>
       <button class="btn btn-primary" id="btnSaveVoices" type="button">Сохранить</button>
     </div>
+  </div>
+</div>
+
+<!-- Chapters Modal -->
+<div class="modal-backdrop" id="chaptersModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Главы книги</span>
+      <button class="btn btn-icon" id="closeChaptersModal" type="button">✕</button>
+    </div>
+    <div class="list-stack" id="chaptersList"></div>
+  </div>
+</div>
+
+<!-- Bookmarks Modal -->
+<div class="modal-backdrop" id="bookmarksModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Закладки</span>
+      <button class="btn btn-icon" id="closeBookmarksModal" type="button">✕</button>
+    </div>
+    <button class="btn btn-primary" id="btnAddCurrentBookmark" type="button">+ Добавить закладку на текущую реплику</button>
+    <div class="list-stack" id="bookmarksList"></div>
   </div>
 </div>
 
@@ -502,7 +647,7 @@
 <div class="modal-backdrop" id="pasteModal">
   <div class="modal">
     <div class="modal-title">
-      <span>Вставить текст для озвучки</span>
+      <span>Вставить текст</span>
       <button class="btn btn-icon" id="closePasteModal" type="button">✕</button>
     </div>
     <div class="field">
@@ -525,6 +670,7 @@
     </div>
     <div class="chip-row" id="timerButtons">
       <button class="btn" data-min="0" type="button">Выключить</button>
+      <button class="btn" data-min="-1" type="button">До конца главы</button>
       <button class="btn" data-min="15" type="button">15 мин</button>
       <button class="btn" data-min="30" type="button">30 мин</button>
       <button class="btn" data-min="45" type="button">45 мин</button>
@@ -537,13 +683,30 @@
 
 <script>
 (() => {
-  const ROLE_LABELS = {
-    NARRATOR: 'АВТОР',
-    SPEAKER_1: 'ПЕРСОНАЖ 1',
-    SPEAKER_2: 'ПЕРСОНАЖ 2'
+  const ROLE_ORDER = ['NARRATOR', 'SPEAKER_1', 'SPEAKER_2'];
+  const ROLE_LABELS = { NARRATOR: 'АВТОР', SPEAKER_1: 'ПЕРСОНАЖ 1', SPEAKER_2: 'ПЕРСОНАЖ 2' };
+
+  const PROVIDER_VOICES = {
+    gemini: ['Charon', 'Kore', 'Puck', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr'],
+    openai: ['onyx', 'nova', 'alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'sage', 'shimmer', 'verse'],
+    yandex: ['filipp', 'alena', 'marina', 'ermil', 'jane', 'omazh', 'zahar', 'madirus', 'dasha', 'julia', 'lera', 'masha'],
+    elevenlabs: [],
+    custom: ['onyx', 'nova', 'alloy', 'ru-RU-DmitryNeural', 'ru-RU-SvetlanaNeural'],
+    system: []
   };
 
-  const DEFAULT_SAMPLE = `Поздний вечер опустился на тихий вокзал, где пахло мокрым асфальтом и свежим кофе.
+  const PROVIDER_LABELS = {
+    gemini: 'Gemini TTS',
+    openai: 'OpenAI TTS',
+    elevenlabs: 'ElevenLabs',
+    yandex: 'Yandex (Алиса)',
+    custom: 'Свой сервер',
+    system: 'Системный TTS'
+  };
+
+  const DEFAULT_SAMPLE = `Глава 1. Вечерний поезд
+
+Поздний вечер опустился на тихий вокзал, где пахло мокрым асфальтом и свежим кофе.
 
 — Ты уверен, что мы успеем на последний поезд? — спросила Анна, поглядывая на старые часы.
 
@@ -553,227 +716,147 @@
 
 — Тогда пойдём быстрее, а то билеты пропадут!
 
-— Догоняй, — рассмеялся Максим и первым шагнул в жёлтый свет фонарей.
-
-На перроне их ждал тёплый вагон, а за окном начиналась новая история.`;
+— Догоняй, — рассмеялся Максим и первым шагнул в жёлтый свет фонарей.`;
 
   const DEFAULT_SETTINGS = {
+    provider: 'system',
     multiVoice: true,
+    fallbackSystem: true,
+    prefetch: true,
+    autoScroll: true,
+    skipMeta: true,
     speed: 1.0,
-    voiceNarrator: '',
-    voiceSpeaker1: '',
-    voiceSpeaker2: '',
+    pauseMs: 180,
+    speakerPauseMs: 260,
+    fontSize: 16,
+    theme: 'dark',
     pitchN: 1.0,
     pitch1: 1.15,
     pitch2: 0.85,
-    replacements: 'т.д.=так далее\nт.п.=тому подобное\nг.=год\nдок.=доктор\nмлн.=миллионов',
-    theme: 'dark'
+    roleVoices: {
+      gemini: { NARRATOR: 'Charon', SPEAKER_1: 'Kore', SPEAKER_2: 'Puck' },
+      openai: { NARRATOR: 'onyx', SPEAKER_1: 'nova', SPEAKER_2: 'echo' },
+      yandex: { NARRATOR: 'filipp', SPEAKER_1: 'alena', SPEAKER_2: 'zahar' },
+      elevenlabs: { NARRATOR: '', SPEAKER_1: '', SPEAKER_2: '' },
+      custom: { NARRATOR: 'onyx', SPEAKER_1: 'nova', SPEAKER_2: 'alloy' },
+      system: { NARRATOR: '', SPEAKER_1: '', SPEAKER_2: '' }
+    },
+    keys: {
+      gemini: '', modelGemini: 'gemini-2.5-flash-preview-tts',
+      openai: '', modelOpenai: 'gpt-4o-mini-tts', openaiInstructions: 'Читай как выразительную аудиокнигу на русском',
+      eleven: '', modelEleven: 'eleven_multilingual_v2',
+      yandex: '', folderYandex: '', proxyYandex: '',
+      customUrl: '', customKey: '', customModel: 'tts-1'
+    },
+    replacements: 'т.д.=так далее\nт.п.=тому подобное\nг.=год\nдок.=доктор\nмлн.=миллионов\nмлрд.=миллиардов\nт.е.=то есть'
   };
 
   const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  let availableVoices = [];
+  let sysVoices = [];
   let settings = loadSettings();
   let bookTitle = 'Пример книги (диалог)';
   let segments = [];
+  let chapters = [];
   let currentIndex = 0;
   let isPlaying = false;
-  let sleepTimeoutId = null;
-  let sleepMinutes = 0;
   let speakToken = 0;
+  let pauseTimerId = null;
+  let sleepTimeoutId = null;
+  let sleepMode = 'off'; // 'off' | 'chapter' | number(min)
+  let currentAudio = null;
+  let audioCache = new Map();
 
-  // DOM
+  // DOM refs
   const elTitle = document.getElementById('bookTitle');
   const elStatus = document.getElementById('statusLine');
   const elContainer = document.getElementById('segmentsContainer');
-  const elNoSpeech = document.getElementById('noSpeechBanner');
   const elSlider = document.getElementById('progressSlider');
   const elProgress = document.getElementById('progressLabel');
   const elPlayPause = document.getElementById('btnPlayPause');
   const elToast = document.getElementById('toast');
-
   const voiceModal = document.getElementById('voiceModal');
+  const chaptersModal = document.getElementById('chaptersModal');
+  const bookmarksModal = document.getElementById('bookmarksModal');
   const pasteModal = document.getElementById('pasteModal');
   const timerModal = document.getElementById('timerModal');
+  const searchBar = document.getElementById('searchBar');
+  const searchInput = document.getElementById('searchInput');
 
-  if (!hasSpeech) {
-    elNoSpeech.style.display = 'block';
-  }
-
-  function safeStorageGet(key) {
-    try { return localStorage.getItem(key); } catch (_) { return null; }
-  }
-  function safeStorageSet(key, val) {
-    try { localStorage.setItem(key, val); } catch (_) {}
-  }
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
 
   function loadSettings() {
     try {
-      const raw = safeStorageGet('voicebook_html_settings');
-      if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      const raw = safeGet('voicebook_pro_settings_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          keys: { ...DEFAULT_SETTINGS.keys, ...(parsed.keys || {}) },
+          roleVoices: { ...DEFAULT_SETTINGS.roleVoices, ...(parsed.roleVoices || {}) }
+        };
+      }
     } catch (_) {}
-    return { ...DEFAULT_SETTINGS };
+    return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
   }
 
-  function saveSettings() {
-    safeStorageSet('voicebook_html_settings', JSON.stringify(settings));
-  }
-
-  function saveProgress() {
-    safeStorageSet('voicebook_pos_' + bookTitle, String(currentIndex));
-  }
-
+  function saveSettings() { safeSet('voicebook_pro_settings_v2', JSON.stringify(settings)); }
+  function saveProgress() { safeSet('voicebook_pos_' + bookTitle, String(currentIndex)); }
   function loadProgress(title) {
-    const raw = safeStorageGet('voicebook_pos_' + title);
-    const num = parseInt(raw || '0', 10);
-    return Number.isFinite(num) && num >= 0 ? num : 0;
+    const n = parseInt(safeGet('voicebook_pos_' + title) || '0', 10);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
   }
+
+  function getBookmarks() {
+    try { return JSON.parse(safeGet('voicebook_bm_' + bookTitle) || '[]'); } catch (_) { return []; }
+  }
+  function saveBookmarks(list) { safeSet('voicebook_bm_' + bookTitle, JSON.stringify(list)); }
 
   function showToast(msg) {
     elToast.textContent = msg;
     elToast.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => elToast.classList.remove('show'), 2400);
+    showToast._t = setTimeout(() => elToast.classList.remove('show'), 2600);
   }
 
-  function applyTheme() {
-    document.body.classList.toggle('theme-warm', settings.theme === 'warm');
+  function applyAppearance() {
+    document.body.classList.remove('theme-warm', 'theme-light');
+    if (settings.theme === 'warm') document.body.classList.add('theme-warm');
+    if (settings.theme === 'light') document.body.classList.add('theme-light');
+    document.documentElement.style.setProperty('--font-size', settings.fontSize + 'px');
   }
 
-  function loadVoices() {
+  function loadSysVoices() {
     if (!hasSpeech) return;
     const all = window.speechSynthesis.getVoices() || [];
     const ru = all.filter(v => (v.lang || '').toLowerCase().startsWith('ru'));
     const rest = all.filter(v => !(v.lang || '').toLowerCase().startsWith('ru'));
-    availableVoices = [...ru, ...rest];
-    populateVoiceSelects();
+    sysVoices = [...ru, ...rest];
+    if (document.getElementById('selProvider').value === 'system') populateRoleControls('system');
   }
 
-  function populateVoiceSelects() {
-    const ids = ['selNarrator', 'selSpeaker1', 'selSpeaker2'];
-    const saved = [settings.voiceNarrator, settings.voiceSpeaker1, settings.voiceSpeaker2];
-
-    ids.forEach((id, i) => {
-      const sel = document.getElementById(id);
-      sel.innerHTML = '';
-      const defOpt = document.createElement('option');
-      defOpt.value = '';
-      defOpt.textContent = 'Авто (русский по умолчанию)';
-      sel.appendChild(defOpt);
-
-      availableVoices.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.name;
-        opt.textContent = `${v.name} (${v.lang})`;
-        sel.appendChild(opt);
-      });
-      sel.value = saved[i] || '';
-    });
+  function updateStatusLine() {
+    const prov = PROVIDER_LABELS[settings.provider] || settings.provider;
+    const mv = settings.multiVoice ? 'Многоголосие' : '1 голос';
+    const tm = sleepMode === 'chapter' ? ' • До конца главы' : (Number(sleepMode) > 0 ? ` • Сон ${sleepMode}м` : '');
+    elStatus.textContent = `${prov} • ${mv} • ${settings.speed.toFixed(1)}x${tm}`;
   }
 
-  // Russian dialogue parser
-  function parseParagraphs(paragraphs) {
-    const result = [];
-    let lastSpeaker = 'SPEAKER_2';
-    let idx = 0;
-    const dashStart = /^[—–-]\s+/;
-    const inlineDash = /\s+[—–-]\s+/;
-    const quoteRe = /[«"]([^»"]+)[»"]/g;
-
-    for (const raw of paragraphs) {
-      const line = raw.trim();
-      if (!line) continue;
-
-      if (dashStart.test(line)) {
-        const nextSpeaker = lastSpeaker === 'SPEAKER_1' ? 'SPEAKER_2' : 'SPEAKER_1';
-        lastSpeaker = nextSpeaker;
-        const cleaned = line.replace(dashStart, '');
-        const parts = cleaned.split(inlineDash);
-        parts.forEach((part, pIdx) => {
-          const trimmed = part.trim();
-          if (trimmed) {
-            const role = pIdx % 2 === 0 ? nextSpeaker : 'NARRATOR';
-            result.push({ index: idx++, text: trimmed, role });
-          }
-        });
-        continue;
-      }
-
-      quoteRe.lastIndex = 0;
-      const matches = [...line.matchAll(quoteRe)];
-      if (matches.length > 0) {
-        let cursor = 0;
-        for (const m of matches) {
-          if (m.index > cursor) {
-            const before = line.slice(cursor, m.index).trim();
-            if (before) result.push({ index: idx++, text: before, role: 'NARRATOR' });
-          }
-          const qText = (m[1] || '').trim();
-          if (qText) {
-            const nextSpeaker = lastSpeaker === 'SPEAKER_1' ? 'SPEAKER_2' : 'SPEAKER_1';
-            lastSpeaker = nextSpeaker;
-            result.push({ index: idx++, text: qText, role: nextSpeaker });
-          }
-          cursor = m.index + m[0].length;
-        }
-        if (cursor < line.length) {
-          const after = line.slice(cursor).trim();
-          if (after) result.push({ index: idx++, text: after, role: 'NARRATOR' });
-        }
-        continue;
-      }
-
-      result.push({ index: idx++, text: line, role: 'NARRATOR' });
-    }
-    return result;
-  }
-
-  function applyReplacements(text) {
-    let out = text;
-    const lines = (settings.replacements || '').split(/\r?\n/);
-    for (const line of lines) {
-      const pos = line.indexOf('=');
-      if (pos <= 0) continue;
-      const from = line.slice(0, pos).trim();
-      const to = line.slice(pos + 1).trim();
-      if (from) out = out.split(from).join(to);
-    }
-    return out;
-  }
-
-  function decodeSmart(buffer) {
-    const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
-    const bad = (utf8.match(/\uFFFD/g) || []).length;
-    if (bad > 2) {
-      try {
-        return new TextDecoder('windows-1251').decode(buffer);
-      } catch (_) {
-        return utf8;
-      }
-    }
-    return utf8;
-  }
-
-  // Pure-JS ZIP extractor (zero external dependencies) for .fb2.zip / .zip books
+  // ZIP extractor (zero deps)
   async function extractFirstBookFromZip(buffer) {
     const view = new DataView(buffer);
     const bytes = new Uint8Array(buffer);
     const dec = new TextDecoder('utf-8');
-
-    // Find End of Central Directory (EOCD)
     let eocdOffset = -1;
     const minOff = Math.max(0, bytes.length - 65557);
     for (let i = bytes.length - 22; i >= minOff; i--) {
-      if (view.getUint32(i, true) === 0x06054b50) {
-        eocdOffset = i;
-        break;
-      }
+      if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
     }
     if (eocdOffset === -1) throw new Error('Некорректный ZIP-архив');
-
     const totalEntries = view.getUint16(eocdOffset + 10, true);
     let cdOffset = view.getUint32(eocdOffset + 16, true);
     let chosen = null;
-
     for (let i = 0; i < totalEntries; i++) {
       if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) break;
       const method = view.getUint16(cdOffset + 10, true);
@@ -789,114 +872,160 @@
       }
       cdOffset += 46 + nameLen + extraLen + commentLen;
     }
-
-    if (!chosen) throw new Error('Внутри архива нет FB2 или TXT файла');
+    if (!chosen) throw new Error('Внутри архива нет FB2 или TXT');
     const lOff = chosen.localOffset;
     if (view.getUint32(lOff, true) !== 0x04034b50) throw new Error('Повреждён заголовок ZIP');
     const lNameLen = view.getUint16(lOff + 26, true);
     const lExtraLen = view.getUint16(lOff + 28, true);
-    const dataStart = lOff + 30 + lNameLen + lExtraLen;
-    const compData = bytes.subarray(dataStart, dataStart + chosen.compSize);
-
-    let rawBytes;
-    if (chosen.method === 0) {
-      rawBytes = compData;
-    } else if (chosen.method === 8) {
-      if (typeof DecompressionStream === 'undefined') {
-        throw new Error('Браузер не поддерживает распаковку ZIP — используйте распакованный FB2');
-      }
-      const ds = new DecompressionStream('deflate-raw');
-      const stream = new Blob([compData]).stream().pipeThrough(ds);
-      const outBuf = await new Response(stream).arrayBuffer();
-      rawBytes = new Uint8Array(outBuf);
-    } else {
-      throw new Error('Неподдерживаемый метод сжатия ZIP: ' + chosen.method);
+    const start = lOff + 30 + lNameLen + lExtraLen;
+    const compData = bytes.subarray(start, start + chosen.compSize);
+    if (chosen.method === 0) return { name: chosen.name, buffer: compData.buffer };
+    if (chosen.method === 8) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('Браузер не поддерживает распаковку ZIP');
+      const stream = new Blob([compData]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return { name: chosen.name, buffer: await new Response(stream).arrayBuffer() };
     }
-    return { name: chosen.name, buffer: rawBytes.buffer };
+    throw new Error('Неподдерживаемый метод сжатия ZIP');
   }
 
   function decodeEntities(str) {
     return str
-      .replace(/&nbsp;/gi, ' ')
-      .replace(/&laquo;/gi, '«')
-      .replace(/&raquo;/gi, '»')
-      .replace(/&mdash;/gi, '—')
-      .replace(/&ndash;/gi, '–')
-      .replace(/&quot;/gi, '"')
+      .replace(/&nbsp;/gi, ' ').replace(/&laquo;/gi, '«').replace(/&raquo;/gi, '»')
+      .replace(/&mdash;/gi, '—').replace(/&ndash;/gi, '–').replace(/&quot;/gi, '"')
       .replace(/&apos;/gi, "'")
       .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
       .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
-      .replace(/&lt;/gi, '<')
-      .replace(/&gt;/gi, '>')
-      .replace(/&amp;/gi, '&');
+      .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&amp;/gi, '&');
   }
 
   function stripXmlTags(str) {
-    return decodeEntities(str.replace(/<[^>]+>/g, ' '))
-      .replace(/\s+/g, ' ')
-      .trim();
+    return decodeEntities(str.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  }
+
+  function decodeSmart(buffer) {
+    const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+    if ((utf8.match(/\uFFFD/g) || []).length > 2) {
+      try { return new TextDecoder('windows-1251').decode(buffer); } catch (_) { return utf8; }
+    }
+    return utf8;
   }
 
   function parseFb2(buffer, fallbackName) {
     const headerAscii = new TextDecoder('iso-8859-1').decode(buffer.slice(0, 260));
     const encMatch = headerAscii.match(/encoding=["']([^"']+)["']/i);
     let text;
-    try {
-      text = encMatch ? new TextDecoder(encMatch[1]).decode(buffer) : decodeSmart(buffer);
-    } catch (_) {
-      text = decodeSmart(buffer);
-    }
+    try { text = encMatch ? new TextDecoder(encMatch[1]).decode(buffer) : decodeSmart(buffer); }
+    catch (_) { text = decodeSmart(buffer); }
     text = text.replace(/^\uFEFF/, '').trimStart();
 
     let title = '';
     const paragraphs = [];
-
-    // 1) Try strict XML DOMParser
     try {
       const xml = new DOMParser().parseFromString(text, 'application/xml');
-      const hasError = !!xml.querySelector('parsererror');
-      if (!hasError) {
+      if (!xml.querySelector('parsererror')) {
         const titleEl = xml.querySelector('book-title');
-        if (titleEl && titleEl.textContent) {
-          title = titleEl.textContent.replace(/\s+/g, ' ').trim();
-        }
-        const bodies = xml.querySelectorAll('body');
-        const mainBody = bodies.length > 0 ? bodies[0] : null;
-        if (mainBody) {
-          const nodes = mainBody.querySelectorAll('p, v, subtitle');
-          nodes.forEach(n => {
+        if (titleEl && titleEl.textContent) title = titleEl.textContent.replace(/\s+/g, ' ').trim();
+        const body = xml.querySelectorAll('body')[0];
+        if (body) {
+          body.querySelectorAll('p, v, subtitle').forEach(n => {
             const t = (n.textContent || '').replace(/\s+/g, ' ').trim();
-            if (t) paragraphs.push(t);
+            if (t) {
+              const isTitle = !!n.closest('title');
+              paragraphs.push({ text: t, isChapter: isTitle || /^глава\s+\d+/i.test(t) });
+            }
           });
         }
       }
     } catch (_) {}
 
-    // 2) Fallback regex parser if XML had malformed entities/namespaces
     if (paragraphs.length === 0) {
       const noBin = text.replace(/<binary[\s\S]*?<\/binary>/gi, '');
-      const titleMatch = noBin.match(/<book-title[^>]*>([\s\S]*?)<\/book-title>/i);
-      if (titleMatch && !title) {
-        title = stripXmlTags(titleMatch[1]);
-      }
-      const bodyMatch = noBin.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-      const source = bodyMatch ? bodyMatch[1] : noBin;
-      const pRe = /<(?:p|v|subtitle)[^>]*>([\s\S]*?)<\/(?:p|v|subtitle)>/gi;
+      const tm = noBin.match(/<book-title[^>]*>([\s\S]*?)<\/book-title>/i);
+      if (tm && !title) title = stripXmlTags(tm[1]);
+      const bm = noBin.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      const src = bm ? bm[1] : noBin;
+      const pRe = /<(p|v|subtitle)[^>]*>([\s\S]*?)<\/\1>/gi;
       let m;
-      while ((m = pRe.exec(source)) !== null) {
-        const clean = stripXmlTags(m[1]);
-        if (clean) paragraphs.push(clean);
+      while ((m = pRe.exec(src)) !== null) {
+        const clean = stripXmlTags(m[2]);
+        if (clean) paragraphs.push({ text: clean, isChapter: /^глава\s+\d+/i.test(clean) });
       }
     }
-
-    const cleanFallback = fallbackName.replace(/\.(fb2|xml|txt|zip)$/i, '');
-    return { title: title || cleanFallback, paragraphs };
+    return { title: title || fallbackName.replace(/\.(fb2|xml|txt|zip)$/i, ''), paragraphs };
   }
 
-  function loadBook(title, paragraphs, startAt = 0) {
+  function parseParagraphs(rawItems) {
+    const result = [];
+    let lastSpeaker = 'SPEAKER_2';
+    let idx = 0;
+    const dashStart = /^[—–-]\s+/;
+    const inlineDash = /\s+[—–-]\s+/;
+    const quoteRe = /[«"]([^»"]+)[»"]/g;
+
+    for (const item of rawItems) {
+      const line = (typeof item === 'string' ? item : item.text).trim();
+      const isChapter = typeof item === 'object' ? !!item.isChapter : /^глава\s+\d+/i.test(line);
+      if (!line) continue;
+      if (isChapter) {
+        result.push({ index: idx++, text: line, role: 'NARRATOR', isChapter: true });
+        continue;
+      }
+      if (dashStart.test(line)) {
+        const nextSpeaker = lastSpeaker === 'SPEAKER_1' ? 'SPEAKER_2' : 'SPEAKER_1';
+        lastSpeaker = nextSpeaker;
+        const parts = line.replace(dashStart, '').split(inlineDash);
+        parts.forEach((p, pIdx) => {
+          const t = p.trim();
+          if (t) result.push({ index: idx++, text: t, role: pIdx % 2 === 0 ? nextSpeaker : 'NARRATOR', isChapter: false });
+        });
+        continue;
+      }
+      quoteRe.lastIndex = 0;
+      const matches = [...line.matchAll(quoteRe)];
+      if (matches.length > 0) {
+        let cursor = 0;
+        for (const m of matches) {
+          if (m.index > cursor) {
+            const bef = line.slice(cursor, m.index).trim();
+            if (bef) result.push({ index: idx++, text: bef, role: 'NARRATOR', isChapter: false });
+          }
+          const q = (m[1] || '').trim();
+          if (q) {
+            const nextSpeaker = lastSpeaker === 'SPEAKER_1' ? 'SPEAKER_2' : 'SPEAKER_1';
+            lastSpeaker = nextSpeaker;
+            result.push({ index: idx++, text: q, role: nextSpeaker, isChapter: false });
+          }
+          cursor = m.index + m[0].length;
+        }
+        if (cursor < line.length) {
+          const aft = line.slice(cursor).trim();
+          if (aft) result.push({ index: idx++, text: aft, role: 'NARRATOR', isChapter: false });
+        }
+        continue;
+      }
+      result.push({ index: idx++, text: line, role: 'NARRATOR', isChapter: false });
+    }
+    return result;
+  }
+
+  function applyReplacements(text) {
+    let out = text;
+    (settings.replacements || '').split(/\r?\n/).forEach(line => {
+      const pos = line.indexOf('=');
+      if (pos <= 0) return;
+      const from = line.slice(0, pos).trim();
+      const to = line.slice(pos + 1).trim();
+      if (from) out = out.split(from).join(to);
+    });
+    return out;
+  }
+
+  function loadBook(title, rawItems, startAt = 0) {
     stopSpeaking();
+    clearAudioCache();
     bookTitle = title;
-    segments = parseParagraphs(paragraphs);
+    segments = parseParagraphs(rawItems);
+    chapters = segments.filter(s => s.isChapter).map(s => ({ index: s.index, title: s.text }));
     currentIndex = Math.min(Math.max(0, startAt), Math.max(0, segments.length - 1));
     elTitle.textContent = bookTitle;
     renderSegments();
@@ -904,25 +1033,57 @@
     updateStatusLine();
   }
 
+  function clearAudioCache() {
+    audioCache.forEach(url => { try { URL.revokeObjectURL(url); } catch (_) {} });
+    audioCache.clear();
+  }
+
   function renderSegments() {
-    elContainer.querySelectorAll('.segment').forEach(el => el.remove());
+    const bmSet = new Set(getBookmarks().map(b => b.index));
+    const q = (searchInput.value || '').trim().toLowerCase();
+    elContainer.innerHTML = '';
     const frag = document.createDocumentFragment();
     segments.forEach(seg => {
       const div = document.createElement('div');
-      div.className = 'segment' + (seg.index === currentIndex ? ' active' : '');
+      div.className = 'segment' + (seg.isChapter ? ' chapter' : '') + (seg.index === currentIndex ? ' active' : '');
+      if (q && !seg.text.toLowerCase().includes(q)) div.classList.add('match-hidden');
       div.dataset.index = String(seg.index);
       div.dataset.role = seg.role;
 
       const head = document.createElement('div');
       head.className = 'seg-head';
-      const roleSpan = document.createElement('span');
-      roleSpan.className = 'role-' + seg.role;
-      roleSpan.textContent = ROLE_LABELS[seg.role] || 'АВТОР';
+
+      const roleBtn = document.createElement('span');
+      roleBtn.className = `role-badge role-${seg.role}`;
+      roleBtn.textContent = seg.isChapter ? 'ГЛАВА' : ROLE_LABELS[seg.role];
+      roleBtn.title = 'Нажмите, чтобы сменить роль этой реплики';
+      roleBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const next = ROLE_ORDER[(ROLE_ORDER.indexOf(seg.role) + 1) % ROLE_ORDER.length];
+        seg.role = next;
+        div.dataset.role = next;
+        roleBtn.className = `role-badge role-${next}`;
+        roleBtn.textContent = ROLE_LABELS[next];
+        showToast(`Роль изменена: ${ROLE_LABELS[next]}`);
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'seg-actions';
+      const bmBtn = document.createElement('button');
+      bmBtn.className = 'bm-btn' + (bmSet.has(seg.index) ? ' saved' : '');
+      bmBtn.type = 'button';
+      bmBtn.textContent = bmSet.has(seg.index) ? '★' : '☆';
+      bmBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleBookmark(seg.index);
+      });
       const idxSpan = document.createElement('span');
-      idxSpan.className = 'seg-idx';
       idxSpan.textContent = `#${seg.index + 1}`;
-      head.appendChild(roleSpan);
-      head.appendChild(idxSpan);
+      actions.appendChild(bmBtn);
+      actions.appendChild(idxSpan);
+
+      head.appendChild(roleBtn);
+      head.appendChild(actions);
 
       const textDiv = document.createElement('div');
       textDiv.className = 'seg-text';
@@ -934,7 +1095,29 @@
       frag.appendChild(div);
     });
     elContainer.appendChild(frag);
-    scrollToActive();
+    if (settings.autoScroll) scrollToActive();
+  }
+
+  function toggleBookmark(idx) {
+    const list = getBookmarks();
+    const pos = list.findIndex(b => b.index === idx);
+    if (pos >= 0) {
+      list.splice(pos, 1);
+      showToast('Закладка удалена');
+    } else {
+      const seg = segments[idx];
+      if (!seg) return;
+      list.push({ index: idx, snippet: seg.text.slice(0, 70) });
+      list.sort((a, b) => a.index - b.index);
+      showToast('Закладка сохранена');
+    }
+    saveBookmarks(list);
+    const btn = elContainer.querySelector(`.segment[data-index="${idx}"] .bm-btn`);
+    if (btn) {
+      const has = list.some(b => b.index === idx);
+      btn.classList.toggle('saved', has);
+      btn.textContent = has ? '★' : '☆';
+    }
   }
 
   function highlightActive() {
@@ -942,7 +1125,7 @@
     const cur = elContainer.querySelector(`.segment[data-index="${currentIndex}"]`);
     if (cur) {
       cur.classList.add('active');
-      scrollToActive();
+      if (settings.autoScroll) scrollToActive();
     }
   }
 
@@ -958,103 +1141,262 @@
     elProgress.textContent = total === 0 ? '0 / 0' : `${currentIndex + 1} / ${total}`;
   }
 
-  function updateStatusLine() {
-    const mv = settings.multiVoice ? 'Многоголосие ВКЛ' : 'Один голос';
-    const tm = sleepMinutes > 0 ? ` • Сон: ${sleepMinutes} мин` : '';
-    elStatus.textContent = `${mv} • ${settings.speed.toFixed(1)}x${tm}`;
+  function getVoiceForRole(provider, role) {
+    const map = settings.roleVoices[provider] || {};
+    return map[role] || map.NARRATOR || '';
   }
 
-  function pickVoice(role) {
-    let desired = '';
-    if (role === 'NARRATOR') desired = settings.voiceNarrator;
-    else if (role === 'SPEAKER_1') desired = settings.voiceSpeaker1;
-    else if (role === 'SPEAKER_2') desired = settings.voiceSpeaker2;
-
-    if (desired) {
-      const exact = availableVoices.find(v => v.name === desired);
-      if (exact) return exact;
-    }
-    const ruVoices = availableVoices.filter(v => (v.lang || '').toLowerCase().startsWith('ru'));
-    if (ruVoices.length === 0) return null;
-    if (!settings.multiVoice || ruVoices.length === 1) return ruVoices[0];
-    if (role === 'NARRATOR') return ruVoices[0];
-    if (role === 'SPEAKER_1') return ruVoices[1 % ruVoices.length];
-    return ruVoices[2 % ruVoices.length];
-  }
-
-  function pickPitch(role) {
+  function getPitchForRole(role) {
     if (!settings.multiVoice) return 1.0;
     if (role === 'SPEAKER_1') return settings.pitch1;
     if (role === 'SPEAKER_2') return settings.pitch2;
     return settings.pitchN;
   }
 
+  // ---- Audio synthesis providers ----
+  function pcm16ToWavBlob(pcmBytes, sampleRate = 24000) {
+    const buf = new ArrayBuffer(44 + pcmBytes.length);
+    const view = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + pcmBytes.length, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, pcmBytes.length, true);
+    new Uint8Array(buf, 44).set(pcmBytes);
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  async function synthesizeViaApi(text, role) {
+    const p = settings.provider;
+    const voice = getVoiceForRole(p, role);
+
+    if (p === 'gemini') {
+      const key = (settings.keys.gemini || '').trim();
+      if (!key) throw new Error('Не указан Gemini API Key');
+      const model = (settings.keys.modelGemini || 'gemini-2.5-flash-preview-tts').trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: voice || 'Kore' } }
+            }
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const json = await res.json();
+      const b64 = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (!b64) throw new Error('Gemini не вернул аудио');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(pcm16ToWavBlob(bytes, 24000));
+    }
+
+    if (p === 'openai' || p === 'custom') {
+      const isCustom = p === 'custom';
+      const url = isCustom ? (settings.keys.customUrl || '').trim() : 'https://api.openai.com/v1/audio/speech';
+      const key = isCustom ? (settings.keys.customKey || '').trim() : (settings.keys.openai || '').trim();
+      if (!url) throw new Error('Не указан URL сервера');
+      if (!isCustom && !key) throw new Error('Не указан OpenAI API Key');
+      const headers = { 'Content-Type': 'application/json' };
+      if (key) headers['Authorization'] = `Bearer ${key}`;
+      const body = {
+        model: isCustom ? (settings.keys.customModel || 'tts-1') : (settings.keys.modelOpenai || 'gpt-4o-mini-tts'),
+        input: text,
+        voice: voice || 'nova',
+        speed: settings.speed
+      };
+      if (!isCustom && body.model === 'gpt-4o-mini-tts' && settings.keys.openaiInstructions) {
+        body.instructions = settings.keys.openaiInstructions;
+      }
+      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`${isCustom ? 'Сервер' : 'OpenAI'} HTTP ${res.status}`);
+      return URL.createObjectURL(await res.blob());
+    }
+
+    if (p === 'elevenlabs') {
+      const key = (settings.keys.eleven || '').trim();
+      if (!key) throw new Error('Не указан ElevenLabs API Key');
+      if (!voice) throw new Error('Укажите Voice ID для роли');
+      const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'xi-api-key': key },
+        body: JSON.stringify({
+          text,
+          model_id: (settings.keys.modelEleven || 'eleven_multilingual_v2').trim()
+        })
+      });
+      if (!res.ok) throw new Error(`ElevenLabs HTTP ${res.status}`);
+      return URL.createObjectURL(await res.blob());
+    }
+
+    if (p === 'yandex') {
+      const key = (settings.keys.yandex || '').trim();
+      const folder = (settings.keys.folderYandex || '').trim();
+      if (!key) throw new Error('Не указан Yandex API Key / IAM-токен');
+      const endpoint = (settings.keys.proxyYandex || '').trim() || 'https://tts.api.cloud.yandex.net/speech/v1/tts:synthesize';
+      const params = new URLSearchParams({
+        text,
+        lang: 'ru-RU',
+        voice: voice || 'alena',
+        speed: String(settings.speed.toFixed(2)),
+        format: 'mp3'
+      });
+      if (folder) params.set('folderId', folder);
+      const authHeader = key.startsWith('t1.') ? `Bearer ${key}` : `Api-Key ${key}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Authorization': authHeader, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString()
+      });
+      if (!res.ok) throw new Error(`Yandex HTTP ${res.status}`);
+      return URL.createObjectURL(await res.blob());
+    }
+
+    throw new Error('Системный режим');
+  }
+
+  function cacheKeyFor(idx) {
+    const seg = segments[idx];
+    if (!seg) return '';
+    const role = settings.multiVoice ? seg.role : 'NARRATOR';
+    return `${settings.provider}|${getVoiceForRole(settings.provider, role)}|${settings.speed}|${idx}`;
+  }
+
+  async function getAudioUrlCached(idx) {
+    const seg = segments[idx];
+    const role = settings.multiVoice ? seg.role : 'NARRATOR';
+    const text = applyReplacements(seg.text);
+    const key = cacheKeyFor(idx);
+    if (audioCache.has(key)) return audioCache.get(key);
+    const url = await synthesizeViaApi(text, role);
+    audioCache.set(key, url);
+    if (audioCache.size > 16) {
+      const firstKey = audioCache.keys().next().value;
+      try { URL.revokeObjectURL(audioCache.get(firstKey)); } catch (_) {}
+      audioCache.delete(firstKey);
+    }
+    return url;
+  }
+
   function stopSpeaking() {
     speakToken++;
     isPlaying = false;
+    clearTimeout(pauseTimerId);
     elPlayPause.textContent = '▶';
-    if (hasSpeech) {
-      try { window.speechSynthesis.cancel(); } catch (_) {}
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.src = ''; } catch (_) {}
+      currentAudio = null;
     }
+    if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (_) {} }
   }
 
-  function speakCurrent() {
-    if (!hasSpeech) {
-      showToast('Озвучка не поддерживается этим браузером');
-      return;
-    }
-    const seg = segments[currentIndex];
-    if (!seg) {
+  function scheduleNext(prevRole, token) {
+    if (token !== speakToken || !isPlaying) return;
+    const nextIdx = currentIndex + 1;
+    if (nextIdx >= segments.length) {
       stopSpeaking();
       showToast('Книга дочитана до конца');
       return;
     }
+    if (sleepMode === 'chapter' && segments[nextIdx].isChapter) {
+      stopSpeaking();
+      sleepMode = 'off';
+      updateStatusLine();
+      showToast('Таймер сна: конец главы');
+      return;
+    }
+    const nextRole = segments[nextIdx].role;
+    const delay = settings.pauseMs + (settings.multiVoice && nextRole !== prevRole ? settings.speakerPauseMs : 0);
+    currentIndex = nextIdx;
+    saveProgress();
+    highlightActive();
+    updateProgress();
+    pauseTimerId = setTimeout(() => {
+      if (token === speakToken && isPlaying) speakCurrent();
+    }, delay);
+  }
 
+  function speakWithSystem(text, role, token) {
+    if (!hasSpeech) {
+      stopSpeaking();
+      showToast('В браузере нет системной озвучки');
+      return;
+    }
+    try { window.speechSynthesis.cancel(); } catch (_) {}
+    const utter = new SpeechSynthesisUtterance(text);
+    const desired = getVoiceForRole('system', role);
+    const ru = sysVoices.filter(v => (v.lang || '').toLowerCase().startsWith('ru'));
+    const chosen = (desired && sysVoices.find(v => v.name === desired)) || ru[0] || sysVoices[0] || null;
+    if (chosen) { utter.voice = chosen; utter.lang = chosen.lang || 'ru-RU'; }
+    else utter.lang = 'ru-RU';
+    utter.rate = Math.min(2.2, Math.max(0.5, settings.speed));
+    utter.pitch = Math.min(2.0, Math.max(0.5, getPitchForRole(role)));
+    utter.onend = () => scheduleNext(role, token);
+    utter.onerror = () => scheduleNext(role, token);
+    window.speechSynthesis.speak(utter);
+  }
+
+  async function speakCurrent() {
+    const seg = segments[currentIndex];
+    if (!seg) { stopSpeaking(); return; }
     const token = ++speakToken;
     const role = settings.multiVoice ? seg.role : 'NARRATOR';
     const text = applyReplacements(seg.text);
 
-    try { window.speechSynthesis.cancel(); } catch (_) {}
-    const utter = new SpeechSynthesisUtterance(text);
-    const voice = pickVoice(role);
-    if (voice) {
-      utter.voice = voice;
-      utter.lang = voice.lang || 'ru-RU';
-    } else {
-      utter.lang = 'ru-RU';
+    if (settings.provider === 'system') {
+      speakWithSystem(text, role, token);
+      return;
     }
-    utter.rate = Math.min(2.0, Math.max(0.5, settings.speed));
-    utter.pitch = Math.min(2.0, Math.max(0.5, pickPitch(role)));
 
-    utter.onend = () => {
+    try {
+      const url = await getAudioUrlCached(currentIndex);
       if (token !== speakToken || !isPlaying) return;
-      if (currentIndex < segments.length - 1) {
-        currentIndex++;
-        saveProgress();
-        highlightActive();
-        updateProgress();
-        setTimeout(() => {
-          if (token === speakToken && isPlaying) speakCurrent();
-        }, 140);
+      if (settings.prefetch && currentIndex + 1 < segments.length) {
+        getAudioUrlCached(currentIndex + 1).catch(() => {});
+      }
+      const audio = new Audio(url);
+      currentAudio = audio;
+      if (settings.provider !== 'openai' && settings.provider !== 'custom' && settings.provider !== 'yandex') {
+        audio.playbackRate = Math.min(2.2, Math.max(0.5, settings.speed));
+      }
+      audio.onended = () => scheduleNext(role, token);
+      audio.onerror = () => {
+        if (settings.fallbackSystem) {
+          showToast('Ошибка воспроизведения — откат на системный TTS');
+          speakWithSystem(text, role, token);
+        } else {
+          stopSpeaking();
+        }
+      };
+      await audio.play();
+    } catch (err) {
+      if (token !== speakToken || !isPlaying) return;
+      const msg = err && err.message ? err.message : 'Ошибка API';
+      if (settings.fallbackSystem) {
+        showToast(`${msg} → системный TTS`);
+        speakWithSystem(text, role, token);
       } else {
         stopSpeaking();
-        showToast('Книга дочитана до конца');
+        showToast(msg);
       }
-    };
-
-    utter.onerror = () => {
-      if (token !== speakToken || !isPlaying) return;
-      if (currentIndex < segments.length - 1) {
-        currentIndex++;
-        highlightActive();
-        updateProgress();
-        speakCurrent();
-      } else {
-        stopSpeaking();
-      }
-    };
-
-    window.speechSynthesis.speak(utter);
+    }
   }
 
   function startPlaying() {
@@ -1070,124 +1412,197 @@
     saveProgress();
     highlightActive();
     updateProgress();
-    if (isPlaying) speakCurrent();
+    if (isPlaying) {
+      clearTimeout(pauseTimerId);
+      if (currentAudio) { try { currentAudio.pause(); } catch (_) {} }
+      speakCurrent();
+    }
   }
 
-  // Events
-  elPlayPause.addEventListener('click', () => {
-    if (isPlaying) stopSpeaking();
-    else startPlaying();
-  });
+  // ---- Settings UI helpers ----
+  function syncProviderPanels(p) {
+    document.getElementById('apiFieldsGemini').style.display = p === 'gemini' ? 'flex' : 'none';
+    document.getElementById('apiFieldsOpenai').style.display = p === 'openai' ? 'flex' : 'none';
+    document.getElementById('apiFieldsEleven').style.display = p === 'elevenlabs' ? 'flex' : 'none';
+    document.getElementById('apiFieldsYandex').style.display = p === 'yandex' ? 'flex' : 'none';
+    document.getElementById('apiFieldsCustom').style.display = p === 'custom' ? 'flex' : 'none';
+    populateRoleControls(p);
+  }
 
-  document.getElementById('btnPrev').addEventListener('click', () => jumpTo(currentIndex - 1));
-  document.getElementById('btnNext').addEventListener('click', () => jumpTo(currentIndex + 1));
+  function populateRoleControls(p) {
+    const map = settings.roleVoices[p] || {};
+    const roles = [
+      { key: 'NARRATOR', sel: 'selRoleNarrator', inp: 'inpRoleNarrator' },
+      { key: 'SPEAKER_1', sel: 'selRoleSpeaker1', inp: 'inpRoleSpeaker1' },
+      { key: 'SPEAKER_2', sel: 'selRoleSpeaker2', inp: 'inpRoleSpeaker2' }
+    ];
+    const preset = p === 'system' ? sysVoices.map(v => v.name) : (PROVIDER_VOICES[p] || []);
+    const showInput = p === 'elevenlabs' || p === 'custom' || p === 'yandex';
 
-  elSlider.addEventListener('input', () => {
-    const val = parseInt(elSlider.value, 10);
-    if (Number.isFinite(val)) jumpTo(val);
-  });
-
-  document.getElementById('btnTheme').addEventListener('click', () => {
-    settings.theme = settings.theme === 'dark' ? 'warm' : 'dark';
-    applyTheme();
-    saveSettings();
-  });
-
-  document.getElementById('fileInput').addEventListener('change', async e => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    let buf = await file.arrayBuffer();
-    let effectiveName = file.name || 'book.txt';
-
-    // Detect ZIP by extension OR magic bytes (PK\x03\x04)
-    const headBytes = new Uint8Array(buf.slice(0, 4));
-    const isZipMagic = headBytes[0] === 0x50 && headBytes[1] === 0x4B && headBytes[2] === 0x03 && headBytes[3] === 0x04;
-    if (/\.zip$/i.test(effectiveName) || isZipMagic) {
-      try {
-        showToast('Распаковка архива...');
-        const extracted = await extractFirstBookFromZip(buf);
-        buf = extracted.buffer;
-        effectiveName = extracted.name;
-      } catch (err) {
-        showToast(err && err.message ? err.message : 'Ошибка распаковки ZIP');
-        e.target.value = '';
-        return;
+    roles.forEach(r => {
+      const selEl = document.getElementById(r.sel);
+      const inpEl = document.getElementById(r.inp);
+      selEl.innerHTML = '';
+      if (p === 'system') {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Авто (русский)';
+        selEl.appendChild(opt);
       }
-    }
+      preset.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        selEl.appendChild(opt);
+      });
+      selEl.style.display = preset.length > 0 || p === 'system' ? 'block' : 'none';
+      inpEl.style.display = showInput ? 'block' : 'none';
+      const val = map[r.key] || '';
+      if (preset.includes(val) || p === 'system') selEl.value = val;
+      inpEl.value = showInput ? val : '';
+    });
+  }
 
-    // Detect FB2 by extension OR file content (<FictionBook)
-    const probe = new TextDecoder('utf-8', { fatal: false }).decode(buf.slice(0, 1024));
-    const isFb2 = /\.(fb2|xml)$/i.test(effectiveName) || /<FictionBook/i.test(probe);
-
-    if (isFb2) {
-      const parsed = parseFb2(buf, effectiveName);
-      if (parsed.paragraphs.length === 0) {
-        showToast('Не удалось извлечь текст из FB2');
-        e.target.value = '';
-        return;
-      }
-      loadBook(parsed.title, parsed.paragraphs, loadProgress(parsed.title));
-      showToast(`Загружено реплик: ${segments.length}`);
-    } else {
-      const text = decodeSmart(buf);
-      const paragraphs = text.split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
-      const cleanName = effectiveName.replace(/\.txt$/i, '');
-      loadBook(cleanName, paragraphs, loadProgress(cleanName));
-      showToast(`Загружено реплик: ${segments.length}`);
-    }
-    e.target.value = '';
-  });
-
-  // Voice modal
-  function openVoiceModal() {
-    loadVoices();
+  function openSettingsModal(initialTab = 'provider') {
+    document.getElementById('selProvider').value = settings.provider;
+    document.getElementById('keyGemini').value = settings.keys.gemini;
+    document.getElementById('modelGemini').value = settings.keys.modelGemini;
+    document.getElementById('keyOpenai').value = settings.keys.openai;
+    document.getElementById('modelOpenai').value = settings.keys.modelOpenai;
+    document.getElementById('openaiInstructions').value = settings.keys.openaiInstructions;
+    document.getElementById('keyEleven').value = settings.keys.eleven;
+    document.getElementById('modelEleven').value = settings.keys.modelEleven;
+    document.getElementById('keyYandex').value = settings.keys.yandex;
+    document.getElementById('folderYandex').value = settings.keys.folderYandex;
+    document.getElementById('proxyYandex').value = settings.keys.proxyYandex;
+    document.getElementById('urlCustom').value = settings.keys.customUrl;
+    document.getElementById('keyCustom').value = settings.keys.customKey;
+    document.getElementById('modelCustom').value = settings.keys.customModel;
+    document.getElementById('chkFallback').checked = settings.fallbackSystem;
+    document.getElementById('chkPrefetch').checked = settings.prefetch;
     document.getElementById('chkMultiVoice').checked = settings.multiVoice;
+    document.getElementById('chkAutoScroll').checked = settings.autoScroll;
+    document.getElementById('chkSkipMeta').checked = settings.skipMeta;
     document.getElementById('rngSpeed').value = String(settings.speed);
     document.getElementById('lblSpeed').textContent = `${settings.speed.toFixed(2)}x`;
+    document.getElementById('rngPause').value = String(settings.pauseMs);
+    document.getElementById('lblPause').textContent = `${settings.pauseMs} мс`;
+    document.getElementById('rngSpeakerPause').value = String(settings.speakerPauseMs);
+    document.getElementById('lblSpeakerPause').textContent = `${settings.speakerPauseMs} мс`;
     document.getElementById('rngPitchN').value = String(settings.pitchN);
     document.getElementById('lblPitchN').textContent = String(settings.pitchN);
     document.getElementById('rngPitch1').value = String(settings.pitch1);
     document.getElementById('lblPitch1').textContent = String(settings.pitch1);
     document.getElementById('rngPitch2').value = String(settings.pitch2);
     document.getElementById('lblPitch2').textContent = String(settings.pitch2);
+    document.getElementById('selTheme').value = settings.theme;
     document.getElementById('txtReplacements').value = settings.replacements;
+    syncProviderPanels(settings.provider);
+    switchTab(initialTab);
     voiceModal.classList.add('open');
   }
 
-  document.getElementById('btnVoices').addEventListener('click', openVoiceModal);
-  document.getElementById('closeVoiceModal').addEventListener('click', () => voiceModal.classList.remove('open'));
-  voiceModal.addEventListener('click', e => { if (e.target === voiceModal) voiceModal.classList.remove('open'); });
+  function switchTab(tabName) {
+    document.querySelectorAll('#settingsTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+    document.querySelectorAll('#voiceModal .tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tabName));
+  }
 
-  document.getElementById('rngSpeed').addEventListener('input', e => {
-    document.getElementById('lblSpeed').textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
-  });
-  document.getElementById('rngPitchN').addEventListener('input', e => {
-    document.getElementById('lblPitchN').textContent = e.target.value;
-  });
-  document.getElementById('rngPitch1').addEventListener('input', e => {
-    document.getElementById('lblPitch1').textContent = e.target.value;
-  });
-  document.getElementById('rngPitch2').addEventListener('input', e => {
-    document.getElementById('lblPitch2').textContent = e.target.value;
-  });
-
-  function readVoiceForm() {
+  function readSettingsForm() {
+    const p = document.getElementById('selProvider').value;
+    const pick = (selId, inpId) => {
+      const inp = document.getElementById(inpId);
+      const sel = document.getElementById(selId);
+      if (inp.style.display !== 'none' && inp.value.trim()) return inp.value.trim();
+      return sel.value || '';
+    };
+    const roleVoices = { ...settings.roleVoices };
+    roleVoices[p] = {
+      NARRATOR: pick('selRoleNarrator', 'inpRoleNarrator'),
+      SPEAKER_1: pick('selRoleSpeaker1', 'inpRoleSpeaker1'),
+      SPEAKER_2: pick('selRoleSpeaker2', 'inpRoleSpeaker2')
+    };
     return {
       ...settings,
+      provider: p,
       multiVoice: document.getElementById('chkMultiVoice').checked,
+      fallbackSystem: document.getElementById('chkFallback').checked,
+      prefetch: document.getElementById('chkPrefetch').checked,
+      autoScroll: document.getElementById('chkAutoScroll').checked,
+      skipMeta: document.getElementById('chkSkipMeta').checked,
       speed: parseFloat(document.getElementById('rngSpeed').value) || 1.0,
-      voiceNarrator: document.getElementById('selNarrator').value,
-      voiceSpeaker1: document.getElementById('selSpeaker1').value,
-      voiceSpeaker2: document.getElementById('selSpeaker2').value,
+      pauseMs: parseInt(document.getElementById('rngPause').value, 10) || 0,
+      speakerPauseMs: parseInt(document.getElementById('rngSpeakerPause').value, 10) || 0,
       pitchN: parseFloat(document.getElementById('rngPitchN').value) || 1.0,
       pitch1: parseFloat(document.getElementById('rngPitch1').value) || 1.15,
       pitch2: parseFloat(document.getElementById('rngPitch2').value) || 0.85,
-      replacements: document.getElementById('txtReplacements').value
+      theme: document.getElementById('selTheme').value,
+      replacements: document.getElementById('txtReplacements').value,
+      roleVoices,
+      keys: {
+        gemini: document.getElementById('keyGemini').value.trim(),
+        modelGemini: document.getElementById('modelGemini').value.trim() || 'gemini-2.5-flash-preview-tts',
+        openai: document.getElementById('keyOpenai').value.trim(),
+        modelOpenai: document.getElementById('modelOpenai').value,
+        openaiInstructions: document.getElementById('openaiInstructions').value.trim(),
+        eleven: document.getElementById('keyEleven').value.trim(),
+        modelEleven: document.getElementById('modelEleven').value.trim() || 'eleven_multilingual_v2',
+        yandex: document.getElementById('keyYandex').value.trim(),
+        folderYandex: document.getElementById('folderYandex').value.trim(),
+        proxyYandex: document.getElementById('proxyYandex').value.trim(),
+        customUrl: document.getElementById('urlCustom').value.trim(),
+        customKey: document.getElementById('keyCustom').value.trim(),
+        customModel: document.getElementById('modelCustom').value.trim() || 'tts-1'
+      }
     };
   }
 
+  // ---- Wire up Events ----
+  document.getElementById('btnPlayPause').addEventListener('click', () => { if (isPlaying) stopSpeaking(); else startPlaying(); });
+  document.getElementById('btnPrev').addEventListener('click', () => jumpTo(currentIndex - 1));
+  document.getElementById('btnNext').addEventListener('click', () => jumpTo(currentIndex + 1));
+  elSlider.addEventListener('input', () => { const v = parseInt(elSlider.value, 10); if (Number.isFinite(v)) jumpTo(v); });
+
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const order = ['dark', 'warm', 'light'];
+    settings.theme = order[(order.indexOf(settings.theme) + 1) % order.length];
+    applyAppearance();
+    saveSettings();
+    showToast(`Тема: ${settings.theme === 'dark' ? 'Тёмная' : settings.theme === 'warm' ? 'Тёплая' : 'Светлая'}`);
+  });
+  document.getElementById('btnFontPlus').addEventListener('click', () => {
+    settings.fontSize = Math.min(26, settings.fontSize + 2);
+    applyAppearance(); saveSettings();
+  });
+  document.getElementById('btnFontMinus').addEventListener('click', () => {
+    settings.fontSize = Math.max(12, settings.fontSize - 2);
+    applyAppearance(); saveSettings();
+  });
+
+  document.getElementById('btnSearchToggle').addEventListener('click', () => searchBar.classList.toggle('open'));
+  searchInput.addEventListener('input', renderSegments);
+  document.getElementById('btnSearchClear').addEventListener('click', () => { searchInput.value = ''; renderSegments(); });
+
+  document.getElementById('btnVoices').addEventListener('click', () => openSettingsModal('provider'));
+  document.getElementById('btnVoiceQuick').addEventListener('click', () => openSettingsModal('provider'));
+  document.getElementById('closeVoiceModal').addEventListener('click', () => voiceModal.classList.remove('open'));
+  voiceModal.addEventListener('click', e => { if (e.target === voiceModal) voiceModal.classList.remove('open'); });
+  document.getElementById('settingsTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab[data-tab]');
+    if (btn) switchTab(btn.dataset.tab);
+  });
+  document.getElementById('selProvider').addEventListener('change', e => syncProviderPanels(e.target.value));
+
+  document.getElementById('rngSpeed').addEventListener('input', e => document.getElementById('lblSpeed').textContent = `${parseFloat(e.target.value).toFixed(2)}x`);
+  document.getElementById('rngPause').addEventListener('input', e => document.getElementById('lblPause').textContent = `${e.target.value} мс`);
+  document.getElementById('rngSpeakerPause').addEventListener('input', e => document.getElementById('lblSpeakerPause').textContent = `${e.target.value} мс`);
+  document.getElementById('rngPitchN').addEventListener('input', e => document.getElementById('lblPitchN').textContent = e.target.value);
+  document.getElementById('rngPitch1').addEventListener('input', e => document.getElementById('lblPitch1').textContent = e.target.value);
+  document.getElementById('rngPitch2').addEventListener('input', e => document.getElementById('lblPitch2').textContent = e.target.value);
+
   document.getElementById('btnSaveVoices').addEventListener('click', () => {
-    settings = readVoiceForm();
+    settings = readSettingsForm();
+    clearAudioCache();
+    applyAppearance();
     saveSettings();
     updateStatusLine();
     voiceModal.classList.remove('open');
@@ -1195,65 +1610,167 @@
     if (isPlaying) speakCurrent();
   });
 
-  document.getElementById('btnTestVoice').addEventListener('click', () => {
-    if (!hasSpeech) return showToast('Озвучка недоступна');
-    settings = readVoiceForm();
-    const u = new SpeechSynthesisUtterance('Привет! Проверка многоголосой озвучки книги.');
-    const v = pickVoice('SPEAKER_1');
-    if (v) { u.voice = v; u.lang = v.lang || 'ru-RU'; } else u.lang = 'ru-RU';
-    u.rate = settings.speed;
-    u.pitch = settings.pitch1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+  document.getElementById('btnTestVoice').addEventListener('click', async () => {
+    settings = readSettingsForm();
+    const sampleText = 'Привет! Проверка качественной многоголосой озвучки книги.';
+    if (settings.provider === 'system') {
+      speakWithSystem(sampleText, 'SPEAKER_1', ++speakToken);
+      return;
+    }
+    try {
+      showToast('Синтез тестовой фразы...');
+      const url = await synthesizeViaApi(sampleText, 'SPEAKER_1');
+      const a = new Audio(url);
+      a.onended = () => URL.revokeObjectURL(url);
+      await a.play();
+    } catch (err) {
+      showToast(err && err.message ? err.message : 'Ошибка теста API');
+    }
   });
 
-  // Paste modal
+  document.getElementById('btnClearCache').addEventListener('click', () => {
+    clearAudioCache();
+    showToast('Аудио-кэш очищен');
+  });
+
+  document.getElementById('btnExportCfg').addEventListener('click', () => {
+    const safeCfg = { ...settings, keys: { ...settings.keys, gemini: '', openai: '', eleven: '', yandex: '', customKey: '' } };
+    const blob = new Blob([JSON.stringify(safeCfg, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'voicebook-settings.json';
+    a.click();
+    showToast('Настройки экспортированы (без API-ключей)');
+  });
+
+  // Chapters
+  document.getElementById('btnChapters').addEventListener('click', () => {
+    const list = document.getElementById('chaptersList');
+    list.innerHTML = '';
+    if (chapters.length === 0) {
+      list.innerHTML = '<div class="hint">В этой книге заголовки глав не найдены.</div>';
+    } else {
+      chapters.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'list-item';
+        b.type = 'button';
+        b.innerHTML = `<span>${ch.title}</span><small>#${ch.index + 1}</small>`;
+        b.addEventListener('click', () => { chaptersModal.classList.remove('open'); jumpTo(ch.index); });
+        list.appendChild(b);
+      });
+    }
+    chaptersModal.classList.add('open');
+  });
+  document.getElementById('closeChaptersModal').addEventListener('click', () => chaptersModal.classList.remove('open'));
+  chaptersModal.addEventListener('click', e => { if (e.target === chaptersModal) chaptersModal.classList.remove('open'); });
+
+  // Bookmarks
+  function renderBookmarksModal() {
+    const list = document.getElementById('bookmarksList');
+    list.innerHTML = '';
+    const items = getBookmarks();
+    if (items.length === 0) {
+      list.innerHTML = '<div class="hint">Пока нет закладок для этой книги.</div>';
+      return;
+    }
+    items.forEach(bm => {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+      const txt = document.createElement('span');
+      txt.style.flex = '1';
+      txt.textContent = `#${bm.index + 1}: ${bm.snippet}...`;
+      txt.addEventListener('click', () => { bookmarksModal.classList.remove('open'); jumpTo(bm.index); });
+      const del = document.createElement('button');
+      del.className = 'btn btn-icon';
+      del.type = 'button';
+      del.textContent = '🗑';
+      del.addEventListener('click', () => { toggleBookmark(bm.index); renderBookmarksModal(); });
+      row.appendChild(txt);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  document.getElementById('btnBookmarks').addEventListener('click', () => { renderBookmarksModal(); bookmarksModal.classList.add('open'); });
+  document.getElementById('btnAddCurrentBookmark').addEventListener('click', () => { toggleBookmark(currentIndex); renderBookmarksModal(); });
+  document.getElementById('closeBookmarksModal').addEventListener('click', () => bookmarksModal.classList.remove('open'));
+  bookmarksModal.addEventListener('click', e => { if (e.target === bookmarksModal) bookmarksModal.classList.remove('open'); });
+
+  // Paste
   document.getElementById('btnPaste').addEventListener('click', () => pasteModal.classList.add('open'));
   document.getElementById('closePasteModal').addEventListener('click', () => pasteModal.classList.remove('open'));
   document.getElementById('btnCancelPaste').addEventListener('click', () => pasteModal.classList.remove('open'));
   pasteModal.addEventListener('click', e => { if (e.target === pasteModal) pasteModal.classList.remove('open'); });
   document.getElementById('btnLoadPaste').addEventListener('click', () => {
     const raw = document.getElementById('txtPasteInput').value.trim();
-    if (!raw) { showToast('Вставьте текст'); return; }
-    const paragraphs = raw.split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
-    loadBook('Вставленный текст', paragraphs, 0);
+    if (!raw) return showToast('Вставьте текст');
+    loadBook('Вставленный текст', raw.split(/\r?\n+/).map(s => s.trim()).filter(Boolean), 0);
     pasteModal.classList.remove('open');
     showToast(`Разобрано реплик: ${segments.length}`);
   });
 
-  // Sleep timer modal
+  // Timer
   document.getElementById('btnTimer').addEventListener('click', () => timerModal.classList.add('open'));
   document.getElementById('closeTimerModal').addEventListener('click', () => timerModal.classList.remove('open'));
   timerModal.addEventListener('click', e => { if (e.target === timerModal) timerModal.classList.remove('open'); });
   document.getElementById('timerButtons').addEventListener('click', e => {
     const btn = e.target.closest('button[data-min]');
     if (!btn) return;
-    const min = parseInt(btn.dataset.min, 10) || 0;
+    const min = parseInt(btn.dataset.min, 10);
     clearTimeout(sleepTimeoutId);
-    sleepMinutes = min;
-    if (min > 0) {
-      sleepTimeoutId = setTimeout(() => {
-        stopSpeaking();
-        sleepMinutes = 0;
-        updateStatusLine();
-        showToast('Таймер сна: чтение остановлено');
-      }, min * 60000);
+    if (min === 0) { sleepMode = 'off'; showToast('Таймер сна выключен'); }
+    else if (min === -1) { sleepMode = 'chapter'; showToast('Остановка в конце главы'); }
+    else {
+      sleepMode = min;
+      sleepTimeoutId = setTimeout(() => { stopSpeaking(); sleepMode = 'off'; updateStatusLine(); showToast('Таймер сна: чтение остановлено'); }, min * 60000);
       showToast(`Таймер сна на ${min} мин`);
-    } else {
-      showToast('Таймер сна выключен');
     }
     updateStatusLine();
     timerModal.classList.remove('open');
   });
 
+  // File Input
+  document.getElementById('fileInput').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    let buf = await file.arrayBuffer();
+    let effectiveName = file.name || 'book.txt';
+    const hb = new Uint8Array(buf.slice(0, 4));
+    const isZipMagic = hb[0] === 0x50 && hb[1] === 0x4B && hb[2] === 0x03 && hb[3] === 0x04;
+    if (/\.zip$/i.test(effectiveName) || isZipMagic) {
+      try {
+        showToast('Распаковка архива...');
+        const ext = await extractFirstBookFromZip(buf);
+        buf = ext.buffer;
+        effectiveName = ext.name;
+      } catch (err) {
+        showToast(err && err.message ? err.message : 'Ошибка распаковки ZIP');
+        e.target.value = '';
+        return;
+      }
+    }
+    const probe = new TextDecoder('utf-8', { fatal: false }).decode(buf.slice(0, 1024));
+    const isFb2 = /\.(fb2|xml)$/i.test(effectiveName) || /<FictionBook/i.test(probe);
+    if (isFb2) {
+      const parsed = parseFb2(buf, effectiveName);
+      if (parsed.paragraphs.length === 0) { showToast('Не удалось извлечь текст из FB2'); e.target.value = ''; return; }
+      loadBook(parsed.title, parsed.paragraphs, loadProgress(parsed.title));
+      showToast(`Загружено реплик: ${segments.length}`);
+    } else {
+      const text = decodeSmart(buf);
+      const cleanName = effectiveName.replace(/\.txt$/i, '');
+      loadBook(cleanName, text.split(/\r?\n+/).map(s => s.trim()).filter(Boolean), loadProgress(cleanName));
+      showToast(`Загружено реплик: ${segments.length}`);
+    }
+    e.target.value = '';
+  });
+
   // Init
-  applyTheme();
-  loadVoices();
+  applyAppearance();
+  loadSysVoices();
   if (hasSpeech && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    window.speechSynthesis.onvoiceschanged = loadSysVoices;
   }
-  const sampleParas = DEFAULT_SAMPLE.split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
-  loadBook('Пример книги (диалог)', sampleParas, 0);
+  loadBook('Пример книги (диалог)', DEFAULT_SAMPLE.split(/\r?\n+/).map(s => s.trim()).filter(Boolean), 0);
 })();
 </script>
 </body>
